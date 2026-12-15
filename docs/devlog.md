@@ -47,16 +47,16 @@ failed: the pretrained URL hard-coded upstream (`http://dl.yf.io/dla/models\imag
 HTTP 404. RegNet-Y-040 extraction processed 2 videos in ~15 min on the shared CPU, so I killed it and removed the
 partial output. ResNet-50 not attempted (download size/speed).
 
-**18:00** CPU oversubscription: three or four jobs each using all cores made one MS-TCN fold take 2072 s instead of
+**17:35-18:10** CPU oversubscription: three or four jobs each using all cores made one MS-TCN fold take 2072 s instead of
 ~260 s. Killed the Transformer sweep (3 seeds, first fold had not finished after 15 min), limited threads per job and
 cut `mstcn_both` to seeds 0-1 and the stream / ResNet-18 ablations to seed 0. Stray duplicate processes from my own
 shell loops (a second `mstcn_flow`, a second `mstcn_resnet18`) were killed and their partial output deleted.
 
-**18:20** Found and fixed a reporting bug: result tables were written in the Windows default encoding and the `±`
-sign made them unreadable as UTF-8 (fix committed as `fix(report)`).
-
 **19:27** Last training job (Transformer, seed 0, ~16 min per fold) finished. Transformer under the fixed recipe is
 poor (65.7 % acc, edit 39.7): reported as a negative result, not tuned. Generated tables, figures and wrote
 `docs/report.md` and the README section.
+
+**19:29** Found and fixed a reporting bug: result tables were written in the Windows default encoding and the `±`
+sign made them unreadable as UTF-8 (fix committed as `fix(report)`).
 
 **19:30** The CUDA torch download I had left running in the background never completed; no GPU run exists.
