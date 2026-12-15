@@ -1,6 +1,6 @@
 # Devlog
 
-All entries are from the 2026 follow-up session. Times are the machine's local clock (PST) on 2026-12-15 and
+All entries are from the 2026 follow-up session. Times are the machine's local clock (UTC+5) on 2026-12-15 and
 are approximate (+/- 10 min; `git log` has the exact commit times). The 2024 work (one commit, see README) is not part of this log.
 
 ## 2026-12-15
