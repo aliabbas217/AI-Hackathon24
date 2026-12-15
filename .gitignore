@@ -1,13 +1,31 @@
+# Ignore log files
+*.log
 
-# Python / env
-.venv/
+# Ignore temporary files
+*.tmp
+
+# Ignore all Python cache files and directories
 __pycache__/
 *.pyc
+
+# Ignore dataset and large files
+data/
+models/
+
+# Ignore IDE configurations
+.vscode/
+.idea/
+check.*
+
+logs
+
+arch/backbone/myenv
+# Python / env
+.venv/
 .pytest_cache/
 .ruff_cache/
 
 # Data, weights, experiment outputs (never committed)
-data/
 data_raw_dl/
 runs/
 checkpoints/
