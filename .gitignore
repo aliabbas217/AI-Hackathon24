@@ -20,3 +20,16 @@ check.*
 logs
 
 arch/backbone/myenv
+# Python / env
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Data, weights, experiment outputs (never committed)
+data_raw_dl/
+runs/
+checkpoints/
+*.pth
+*.pt
+*.npy
+*.zip

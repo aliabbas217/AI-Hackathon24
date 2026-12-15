@@ -1,0 +1,47 @@
+[project]
+name = "gtea-action-segmentation"
+version = "0.1.0"
+description = "Independent attempt at the VisionRD AI Hackathon 2024 GTEA egocentric action recognition challenge"
+readme = "README.md"
+requires-python = ">=3.10,<3.13"
+dependencies = [
+    "numpy>=1.26",
+    "pyyaml>=6.0",
+    "tqdm>=4.66",
+    "matplotlib>=3.8",
+    "tensorboard>=2.16",
+    "torch>=2.4",
+    "opencv-python>=4.9",
+    "transformers>=4.40",  # upstream arch/backbone/regnet.py
+]
+
+[project.optional-dependencies]
+# Pick exactly one: `uv sync --extra cu128` (NVIDIA GPU) or `uv sync --extra cpu`.
+cpu = ["torch>=2.4"]
+cu128 = ["torch>=2.4"]
+
+[dependency-groups]
+dev = ["pytest>=8.0"]
+
+[tool.uv]
+conflicts = [[{ extra = "cpu" }, { extra = "cu128" }]]
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cpu", extra = "cpu" },
+    { index = "pytorch-cu128", extra = "cu128" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
