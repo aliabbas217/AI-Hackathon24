@@ -56,9 +56,9 @@ class Video:
     labels: np.ndarray  # (T,) int64
 
 
-def load_video(root: str | Path, name: str, mapping: dict[str, int]) -> Video:
+def load_video(root: str | Path, name: str, mapping: dict[str, int], features_dir: str = "features") -> Video:
     root = Path(root)
-    feats = np.load(root / "features" / f"{name}.npy").astype(np.float32)
+    feats = np.load(root / features_dir / f"{name}.npy").astype(np.float32)
     lines = (root / "groundTruth" / f"{name}.txt").read_text().splitlines()
     lines = [l for l in lines if l.strip()]
     labels = np.array([mapping[l.strip()] for l in lines], dtype=np.int64)
@@ -75,13 +75,13 @@ class GteaFeatureDataset(Dataset):
     """
 
     def __init__(self, root: str | Path, videos: Sequence[str], mapping: dict[str, int], train: bool = False,
-                 sample_rate: int = 1, feature_slice: slice | None = None):
+                 sample_rate: int = 1, feature_slice: slice | None = None, features_dir: str = "features"):
         self.root = Path(root)
         self.mapping = mapping
         self.train = train
         self.sample_rate = sample_rate
         self.feature_slice = feature_slice or slice(None)
-        self.videos = [load_video(root, v, mapping) for v in videos]
+        self.videos = [load_video(root, v, mapping, features_dir) for v in videos]
 
     def __len__(self) -> int:
         return len(self.videos)
