@@ -3,7 +3,7 @@
 ## Independent attempt: forked from VisionRD's AI-Hackathon24, solved on my own after the event as a practice challenge
 
 This repository is my fork of [`visionrd-ai/AI-Hackathon24`](https://github.com/visionrd-ai/AI-Hackathon24).
-It was **not** built during the hackathon, and this section is the honest account of what is old and what is new.
+The 2026 work described here was **not** done during the hackathon; the only 2024 content from me is the single commit listed below. This section is the account of what is old and what is new.
 
 | When | What | Evidence |
 |---|---|---|
