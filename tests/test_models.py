@@ -49,3 +49,17 @@ def test_mstcn_all_stages_and_gradients():
 def test_unknown_model():
     with pytest.raises(ValueError):
         build_model("nope", D, C)
+
+
+def test_transformer_attention_mask_window_padding_and_diagonal():
+    from actseg.models import TransformerSeg
+
+    m = TransformerSeg(D, C, d_model=16, heads=2, layers=1, window=2)
+    mask = torch.ones(1, 1, 8)
+    mask[0, :, 6:] = 0
+    blocked = m._attn_mask(mask)[0]  # (T, T) for head 0
+    assert blocked.shape == (8, 8)
+    assert not blocked.diagonal().any()  # a position can always attend to itself (no all-masked rows)
+    assert blocked[0, 5].item() is True  # outside the +/-2 window
+    assert blocked[3, 6].item() is True  # padded key
+    assert blocked[3, 4].item() is False
