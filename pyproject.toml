@@ -12,6 +12,7 @@ dependencies = [
     "tensorboard>=2.16",
     "torch>=2.4",
     "opencv-python>=4.9",
+    "transformers>=4.40",  # upstream arch/backbone/regnet.py
 ]
 
 [project.optional-dependencies]

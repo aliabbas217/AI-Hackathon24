@@ -25,7 +25,8 @@ class Config:
     exp: str = "debug"
     model: str = "mstcn"
     model_kwargs: dict = field(default_factory=dict)
-    feature: str = "both"  # both | rgb | flow
+    feature: str = "both"  # both | rgb | flow (I3D channel halves; ignored for other feature dirs)
+    features_dir: str = "features"  # sub-directory of data_root, e.g. features_resnet18
     split: int = 1
     epochs: int = 50
     batch_size: int = 1
@@ -70,8 +71,10 @@ def run_fold(cfg: Config, device: str | None = None) -> dict:
     num_classes = len(mapping)
     train_vids, test_vids = get_split(root, cfg.split)  # raises on any video/subject leakage
     fslice = FEATURE_SLICES[cfg.feature]
-    train_ds = GteaFeatureDataset(root, train_vids, mapping, train=True, sample_rate=cfg.sample_rate, feature_slice=fslice)
-    test_ds = GteaFeatureDataset(root, test_vids, mapping, train=False, sample_rate=1, feature_slice=fslice)
+    train_ds = GteaFeatureDataset(root, train_vids, mapping, train=True, sample_rate=cfg.sample_rate, feature_slice=fslice,
+                                features_dir=cfg.features_dir)
+    test_ds = GteaFeatureDataset(root, test_vids, mapping, train=False, sample_rate=1, feature_slice=fslice,
+                               features_dir=cfg.features_dir)
     g = torch.Generator().manual_seed(cfg.seed)
     loader = DataLoader(train_ds, batch_size=cfg.batch_size, shuffle=True, collate_fn=collate_pad,
                         num_workers=cfg.num_workers, generator=g)

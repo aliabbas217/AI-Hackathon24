@@ -18,3 +18,11 @@ EXPERIMENTS: dict[str, dict] = {
 }
 
 DEFAULT_SEEDS = (0, 1, 2)
+
+# Frozen ImageNet backbones from arch/backbone, features extracted from the raw videos
+# (`python main.py extract --backbone <name>`), with and without the temporal head.
+BACKBONES = ("resnet18", "resnet50", "dla34", "regnet-y-040")
+for _bb in BACKBONES:
+    EXPERIMENTS[f"mlp_{_bb}"] = {"model": "mlp", "features_dir": f"features_{_bb}"}
+    EXPERIMENTS[f"mstcn_{_bb}"] = {"model": "mstcn", "features_dir": f"features_{_bb}",
+                                   "model_kwargs": {"stages": 4}}

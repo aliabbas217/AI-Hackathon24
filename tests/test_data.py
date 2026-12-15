@@ -99,3 +99,11 @@ def test_real_dataset_splits_are_loso_and_cover_all_videos():
         assert {parse_video_name(v)["subject"] for v in test} == {s}
         seen_test += test
     assert len(set(seen_test)) == 28  # every video is held out exactly once
+
+
+def test_features_dir_selects_alternative_feature_set(tiny_root):
+    m = read_mapping(tiny_root / "mapping.txt")
+    (tiny_root / "features_alt").mkdir()
+    np.save(tiny_root / "features_alt" / "S1_Cheese_C1.npy", np.ones((5, 12), dtype=np.float32))
+    ds = GteaFeatureDataset(tiny_root, ["S1_Cheese_C1"], m, features_dir="features_alt")
+    assert ds.in_dim == 5 and ds[0][0].shape == (5, 12)

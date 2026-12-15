@@ -1,6 +1,7 @@
 """Entry point for the GTEA action-segmentation pipeline.
 
     uv run python main.py prepare --zip data-dl/gtea.zip --out data
+    uv run python main.py extract --backbone resnet18 --data-root data/gtea
     uv run python main.py train --exp mstcn_both --seeds 0 1 2
     uv run python main.py train --exp mstcn_both --split 1 --epochs 5      # quick smoke run
     uv run python main.py report --out docs/results
@@ -23,6 +24,16 @@ def cmd_prepare(a):
     summary = verify_dataset(root)
     print(f"dataset root: {root}")
     print(json.dumps(summary, indent=2, default=str))
+
+
+def cmd_extract(a):
+    import torch
+
+    from actseg.backbones import extract_dataset
+
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    for name in a.backbone:
+        extract_dataset(name, a.data_root, device, a.batch_size, a.limit)
 
 
 def cmd_train(a):
@@ -74,6 +85,13 @@ def build_parser() -> argparse.ArgumentParser:
     pp.add_argument("--zip", help="path to gtea.zip (omit to just verify an existing extraction)")
     pp.add_argument("--out", default="data", help="extraction directory (git-ignored)")
     pp.set_defaults(fn=cmd_prepare)
+
+    pe = sub.add_parser("extract", help="frozen per-frame features from the raw videos with an upstream backbone")
+    pe.add_argument("--backbone", nargs="+", required=True, choices=["resnet18", "resnet50", "dla34", "regnet-y-040"])
+    pe.add_argument("--data-root", default="data/gtea")
+    pe.add_argument("--batch-size", type=int, default=64)
+    pe.add_argument("--limit", type=int, help="only the first N videos (smoke test)")
+    pe.set_defaults(fn=cmd_extract)
 
     pt = sub.add_parser("train", help="train + evaluate one experiment preset on the 4 LOSO folds")
     pt.add_argument("--exp", required=True, help="preset name from actseg/experiments.py, or 'all'")
