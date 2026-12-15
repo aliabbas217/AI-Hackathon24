@@ -76,3 +76,21 @@ def test_meter_summary_pools_f1_counts():
     assert s["edit"] == pytest.approx(75.0)  # mean of 100 and 50
     assert 0 < s["f1@50"] < 100
     assert m.per_class_accuracy()[2] == 0.5
+
+
+def test_edit_score_is_symmetric_and_in_range():
+    a, b = [1, 1, 2, 3, 3], [1, 2, 2, 2, 3]
+    assert edit_score(a, b) == pytest.approx(edit_score(b, a))
+    assert 0 <= edit_score(a, b) <= 100
+
+
+def test_f_score_background_segments_are_ignored():
+    gt = [0] * 5 + [1] * 5
+    assert f_score([0] * 3 + [1] * 7, gt, 0.5, bg_class=[0]) == (1, 0, 0)
+
+
+def test_confusion_matrix_row_sums_equal_class_support():
+    gt = np.array([0, 0, 1, 2, 2, 2])
+    pred = np.array([0, 1, 1, 2, 0, 2])
+    cm = confusion_matrix(pred, gt, 3)
+    assert cm.sum(1).tolist() == [2, 1, 3] and cm.sum() == len(gt)
