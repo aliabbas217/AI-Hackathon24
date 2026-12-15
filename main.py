@@ -60,10 +60,11 @@ def cmd_train(a):
 
 def cmd_report(a):
     from actseg import report
+    from actseg.data import read_mapping
     from actseg.experiments import EXPERIMENTS
 
     runs = Path(a.out_dir)
-    exps = {n: runs / n for n in EXPERIMENTS if (runs / n).exists()}
+    exps = {n: runs / n for n in EXPERIMENTS if any((runs / n).glob("seed*/split*/metrics.json"))}
     if not exps:
         sys.exit(f"no finished experiments under {runs}")
     out = Path(a.out)
@@ -74,6 +75,10 @@ def cmd_report(a):
         report.plot_confusion(d, out / f"confusion_{n}.png", title=f"{n}: pooled confusion matrix")
     report.plot_ablation_bars(exps, out / "ablation_edit.png", "edit")
     report.plot_ablation_bars(exps, out / "ablation_f1_50.png", "f1@50")
+    names = list(read_mapping(Path(a.data_root) / "mapping.txt"))
+    for n in ("mlp_both", "mstcn_both"):
+        if n in exps:
+            report.plot_timeline(exps[n], a.timeline_video, out / f"timeline_{n}.png", names)
     print((out / "results.md").read_text())
 
 
@@ -106,6 +111,8 @@ def build_parser() -> argparse.ArgumentParser:
     pr = sub.add_parser("report", help="aggregate finished runs into tables and figures")
     pr.add_argument("--out-dir", default="runs")
     pr.add_argument("--out", default="docs/results")
+    pr.add_argument("--data-root", default="data/gtea")
+    pr.add_argument("--timeline-video", default="S2_Coffee_C1", help="held-out video for the GT/prediction strip")
     pr.set_defaults(fn=cmd_report)
     return p
 
