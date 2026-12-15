@@ -69,9 +69,9 @@ def cmd_report(a):
         sys.exit(f"no finished experiments under {runs}")
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "results.md").write_text(report.results_table(exps) + "\n")
+    (out / "results.md").write_text(report.results_table(exps) + "\n", encoding="utf-8")
     for n, d in exps.items():
-        (out / f"per_class_{n}.md").write_text(report.per_class_table(d) + "\n")
+        (out / f"per_class_{n}.md").write_text(report.per_class_table(d) + "\n", encoding="utf-8")
         report.plot_confusion(d, out / f"confusion_{n}.png", title=f"{n}: pooled confusion matrix")
     report.plot_ablation_bars(exps, out / "ablation_edit.png", "edit")
     report.plot_ablation_bars(exps, out / "ablation_f1_50.png", "f1@50")
@@ -79,7 +79,7 @@ def cmd_report(a):
     for n in ("mlp_both", "mstcn_both"):
         if n in exps:
             report.plot_timeline(exps[n], a.timeline_video, out / f"timeline_{n}.png", names)
-    print((out / "results.md").read_text())
+    print((out / "results.md").read_text(encoding="utf-8"))
 
 
 def build_parser() -> argparse.ArgumentParser:
